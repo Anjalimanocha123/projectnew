@@ -1,0 +1,750 @@
+<!doctype html>
+<html lang="en" class="h-full">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Craft Haven</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="/_sdk/element_sdk.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700&amp;family=Quicksand:wght@300;400;500;600&amp;display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; }
+    html, body { height: 100%; margin: 0; }
+    
+    .font-display { font-family: 'Playfair Display', Georgia, serif; }
+    .font-body { font-family: 'Quicksand', 'Segoe UI', sans-serif; }
+    
+    .gradient-bg {
+      background: linear-gradient(135deg, #fef7ed 0%, #fdf2e9 50%, #fef9f3 100%);
+    }
+    
+    .craft-card {
+      transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    
+    .craft-card:hover {
+      transform: translateY(-8px);
+      box-shadow: 0 25px 50px -12px rgba(180, 130, 90, 0.25);
+    }
+    
+    .btn-craft {
+      position: relative;
+      overflow: hidden;
+      transition: all 0.3s ease;
+    }
+    
+    .btn-craft::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+      transition: left 0.5s ease;
+    }
+    
+    .btn-craft:hover::before {
+      left: 100%;
+    }
+    
+    .floating {
+      animation: float 6s ease-in-out infinite;
+    }
+    
+    @keyframes float {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-20px) rotate(5deg); }
+    }
+    
+    .fade-in {
+      animation: fadeIn 0.8s ease-out forwards;
+      opacity: 0;
+    }
+    
+    @keyframes fadeIn {
+      to { opacity: 1; }
+    }
+    
+    .slide-up {
+      animation: slideUp 0.6s ease-out forwards;
+      opacity: 0;
+      transform: translateY(30px);
+    }
+    
+    @keyframes slideUp {
+      to { opacity: 1; transform: translateY(0); }
+    }
+    
+    .pattern-dots {
+      background-image: radial-gradient(circle, #d4a574 1px, transparent 1px);
+      background-size: 30px 30px;
+    }
+    
+    .nav-link {
+      position: relative;
+    }
+    
+    .nav-link::after {
+      content: '';
+      position: absolute;
+      bottom: -4px;
+      left: 0;
+      width: 0;
+      height: 2px;
+      background: #b8860b;
+      transition: width 0.3s ease;
+    }
+    
+    .nav-link:hover::after {
+      width: 100%;
+    }
+    
+    .category-btn.active {
+      background: #8b4513;
+      color: white;
+    }
+    
+    .modal-overlay {
+      backdrop-filter: blur(8px);
+    }
+    
+    .tooltip {
+      position: relative;
+    }
+    
+    .tooltip::after {
+      content: attr(data-tooltip);
+      position: absolute;
+      bottom: 100%;
+      left: 50%;
+      transform: translateX(-50%) translateY(-8px);
+      background: #2d1810;
+      color: white;
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 12px;
+      white-space: nowrap;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+    
+    .tooltip:hover::after {
+      opacity: 1;
+    }
+    
+    .scroll-smooth {
+      scroll-behavior: smooth;
+    }
+    
+    input:focus, textarea:focus {
+      outline: none;
+      box-shadow: 0 0 0 3px rgba(184, 134, 11, 0.2);
+    }
+  </style>
+  <style>body { box-sizing: border-box; }</style>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+ </head>
+ <body class="h-full font-body gradient-bg">
+  <div id="app" class="h-full overflow-auto scroll-smooth"><!-- Navigation -->
+   <nav class="fixed top-0 left-0 right-0 z-50 bg-white/90 backdrop-blur-md shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+     <div class="flex items-center justify-between h-16 sm:h-20">
+      <div class="flex items-center gap-3">
+       <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-gradient-to-br from-amber-600 to-orange-700 flex items-center justify-center"><span class="text-white text-xl sm:text-2xl">✂️</span>
+       </div><span id="nav-title" class="font-display text-xl sm:text-2xl font-semibold text-amber-900">Craft Haven</span>
+      </div>
+      <div class="hidden md:flex items-center gap-8"><a href="#home" class="nav-link text-amber-800 hover:text-amber-600 font-medium">Home</a> <a href="#crafts" class="nav-link text-amber-800 hover:text-amber-600 font-medium">Crafts</a> <a href="#tutorials" class="nav-link text-amber-800 hover:text-amber-600 font-medium">Tutorials</a> <a href="#gallery" class="nav-link text-amber-800 hover:text-amber-600 font-medium">Gallery</a> <a href="#contact" class="nav-link text-amber-800 hover:text-amber-600 font-medium">Contact</a>
+      </div><button id="mobile-menu-btn" class="md:hidden p-2 rounded-lg hover:bg-amber-100 transition-colors">
+       <svg class="w-6 h-6 text-amber-800" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+       </svg></button>
+     </div>
+    </div><!-- Mobile Menu -->
+    <div id="mobile-menu" class="hidden md:hidden bg-white border-t border-amber-100">
+     <div class="px-4 py-3 space-y-2"><a href="#home" class="block py-2 px-3 rounded-lg text-amber-800 hover:bg-amber-50 font-medium">Home</a> <a href="#crafts" class="block py-2 px-3 rounded-lg text-amber-800 hover:bg-amber-50 font-medium">Crafts</a> <a href="#tutorials" class="block py-2 px-3 rounded-lg text-amber-800 hover:bg-amber-50 font-medium">Tutorials</a> <a href="#gallery" class="block py-2 px-3 rounded-lg text-amber-800 hover:bg-amber-50 font-medium">Gallery</a> <a href="#contact" class="block py-2 px-3 rounded-lg text-amber-800 hover:bg-amber-50 font-medium">Contact</a>
+     </div>
+    </div>
+   </nav><!-- Hero Section -->
+   <section id="home" class="relative min-h-screen flex items-center pt-20">
+    <div class="absolute inset-0 pattern-dots opacity-30"></div>
+    <div class="absolute top-32 right-10 text-6xl floating opacity-60 hidden lg:block">
+     🧶
+    </div>
+    <div class="absolute bottom-20 left-10 text-5xl floating opacity-60 hidden lg:block" style="animation-delay: -2s;">
+     🎨
+    </div>
+    <div class="absolute top-1/2 right-1/4 text-4xl floating opacity-50 hidden lg:block" style="animation-delay: -4s;">
+     ✨
+    </div>
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-20 relative z-10">
+     <div class="grid lg:grid-cols-2 gap-12 items-center">
+      <div class="text-center lg:text-left">
+       <h1 id="hero-heading" class="font-display text-4xl sm:text-5xl lg:text-6xl xl:text-7xl font-bold text-amber-900 leading-tight fade-in">Discover the Joy of<br><span class="text-transparent bg-clip-text bg-gradient-to-r from-amber-600 to-orange-600">Handmade Crafts</span></h1>
+       <p id="hero-subtext" class="mt-6 text-lg sm:text-xl text-amber-700 max-w-xl mx-auto lg:mx-0 fade-in" style="animation-delay: 0.2s;">Unleash your creativity with our curated collection of craft tutorials, inspiration, and supplies. Transform ordinary materials into extraordinary art.</p>
+       <div class="mt-8 flex flex-col sm:flex-row gap-4 justify-center lg:justify-start fade-in" style="animation-delay: 0.4s;"><a href="#crafts" class="btn-craft inline-flex items-center justify-center px-8 py-4 bg-gradient-to-r from-amber-600 to-orange-600 text-white font-semibold rounded-full shadow-lg hover:shadow-xl transform hover:scale-105 transition-all"> Explore Crafts 
+         <svg class="ml-2 w-5 h-5" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3" />
+         </svg></a> <a href="#tutorials" class="inline-flex items-center justify-center px-8 py-4 bg-white text-amber-700 font-semibold rounded-full shadow-md hover:shadow-lg border-2 border-amber-200 hover:border-amber-400 transition-all"> Watch Tutorials </a>
+       </div>
+       <div class="mt-12 flex items-center justify-center lg:justify-start gap-8 fade-in" style="animation-delay: 0.6s;">
+        <div class="text-center">
+         <div class="text-3xl sm:text-4xl font-bold text-amber-800">
+          500+
+         </div>
+         <div class="text-sm text-amber-600">
+          Craft Projects
+         </div>
+        </div>
+        <div class="w-px h-12 bg-amber-300"></div>
+        <div class="text-center">
+         <div class="text-3xl sm:text-4xl font-bold text-amber-800">
+          50K+
+         </div>
+         <div class="text-sm text-amber-600">
+          Happy Crafters
+         </div>
+        </div>
+        <div class="w-px h-12 bg-amber-300"></div>
+        <div class="text-center">
+         <div class="text-3xl sm:text-4xl font-bold text-amber-800">
+          100+
+         </div>
+         <div class="text-sm text-amber-600">
+          Video Guides
+         </div>
+        </div>
+       </div>
+      </div>
+      <div class="relative fade-in hidden lg:block" style="animation-delay: 0.3s;">
+       <div class="relative w-full max-w-lg mx-auto">
+        <div class="absolute inset-0 bg-gradient-to-br from-amber-400 to-orange-500 rounded-3xl transform rotate-6 opacity-20"></div>
+        <div class="relative bg-white rounded-3xl p-8 shadow-2xl">
+         <div class="grid grid-cols-2 gap-4">
+          <div class="aspect-square bg-gradient-to-br from-rose-100 to-rose-200 rounded-2xl flex items-center justify-center text-5xl transform hover:scale-110 transition-transform cursor-pointer">
+           🧵
+          </div>
+          <div class="aspect-square bg-gradient-to-br from-sky-100 to-sky-200 rounded-2xl flex items-center justify-center text-5xl transform hover:scale-110 transition-transform cursor-pointer">
+           🖌️
+          </div>
+          <div class="aspect-square bg-gradient-to-br from-emerald-100 to-emerald-200 rounded-2xl flex items-center justify-center text-5xl transform hover:scale-110 transition-transform cursor-pointer">
+           🪡
+          </div>
+          <div class="aspect-square bg-gradient-to-br from-violet-100 to-violet-200 rounded-2xl flex items-center justify-center text-5xl transform hover:scale-110 transition-transform cursor-pointer">
+           🎀
+          </div>
+         </div>
+         <div class="mt-6 text-center">
+          <p class="font-display text-xl text-amber-800">Start Creating Today</p>
+          <p class="text-amber-600 text-sm mt-1">Choose your craft adventure</p>
+         </div>
+        </div>
+       </div>
+      </div>
+     </div>
+    </div>
+    <div class="absolute bottom-8 left-1/2 transform -translate-x-1/2 animate-bounce"><a href="#crafts" class="text-amber-400 hover:text-amber-600 transition-colors">
+      <svg class="w-8 h-8" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 14l-7 7m0 0l-7-7m7 7V3" />
+      </svg></a>
+    </div>
+   </section><!-- Crafts Section -->
+   <section id="crafts" class="py-16 sm:py-24 bg-white">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+     <div class="text-center mb-12"><span class="inline-block px-4 py-2 bg-amber-100 text-amber-700 rounded-full text-sm font-medium mb-4">Our Collection</span>
+      <h2 class="font-display text-3xl sm:text-4xl lg:text-5xl font-bold text-amber-900">Popular Craft Categories</h2>
+      <p class="mt-4 text-amber-600 max-w-2xl mx-auto">Explore our diverse range of craft categories and find your next creative project</p>
+     </div><!-- Category Filter -->
+     <div class="flex flex-wrap justify-center gap-3 mb-12"><button class="category-btn active px-5 py-2 rounded-full bg-amber-100 text-amber-800 font-medium hover:bg-amber-200 transition-colors" data-category="all">All Crafts</button> <button class="category-btn px-5 py-2 rounded-full bg-amber-100 text-amber-800 font-medium hover:bg-amber-200 transition-colors" data-category="paper">Paper Crafts</button> <button class="category-btn px-5 py-2 rounded-full bg-amber-100 text-amber-800 font-medium hover:bg-amber-200 transition-colors" data-category="textile">Textile Arts</button> <button class="category-btn px-5 py-2 rounded-full bg-amber-100 text-amber-800 font-medium hover:bg-amber-200 transition-colors" data-category="jewelry">Jewelry</button> <button class="category-btn px-5 py-2 rounded-full bg-amber-100 text-amber-800 font-medium hover:bg-amber-200 transition-colors" data-category="home">Home Decor</button>
+     </div><!-- Craft Cards Grid -->
+     <div id="crafts-grid" class="grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6"><!-- Cards will be populated by JavaScript -->
+     </div>
+    </div>
+   </section><!-- Tutorials Section -->
+   <section id="tutorials" class="py-16 sm:py-24 bg-gradient-to-b from-amber-50 to-orange-50">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+     <div class="text-center mb-12"><span class="inline-block px-4 py-2 bg-white text-amber-700 rounded-full text-sm font-medium mb-4 shadow-sm">Learn With Us</span>
+      <h2 class="font-display text-3xl sm:text-4xl lg:text-5xl font-bold text-amber-900">Featured Tutorials</h2>
+      <p class="mt-4 text-amber-600 max-w-2xl mx-auto">Step-by-step guides to help you master new crafting techniques</p>
+     </div>
+     <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-8"><!-- Tutorial Card 1 -->
+      <div class="bg-white rounded-2xl overflow-hidden shadow-lg hover:shadow-2xl transition-all duration-300 group">
+       <div class="relative h-48 bg-gradient-to-br from-rose-400 to-pink-500 flex items-center justify-center"><span class="text-7xl transform group-hover:scale-110 transition-transform">🌸</span>
+        <div class="absolute top-4 right-4 bg-white/90 backdrop-blur px-3 py-1 rounded-full text-sm font-medium text-rose-600">
+         Beginner
+        </div>
+        <div class="absolute bottom-4 left-4 bg-black/50 backdrop-blur px-3 py-1 rounded-full text-sm text-white flex items-center gap-1">
+         <svg class="w-4 h-4" fill="currentColor" viewbox="0 0 24 24">
+          <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z" />
+         </svg> 15 min
+        </div>
+       </div>
+       <div class="p-6">
+        <h3 class="font-display text-xl font-semibold text-amber-900">Paper Flower Bouquet</h3>
+        <p class="mt-2 text-amber-600 text-sm">Learn to create stunning paper flowers that last forever</p>
+        <div class="mt-4 flex items-center justify-between">
+         <div class="flex items-center gap-2">
+          <div class="w-8 h-8 rounded-full bg-rose-100 flex items-center justify-center text-sm">
+           👩‍🎨
+          </div><span class="text-sm text-amber-700">Sarah M.</span>
+         </div><button class="text-amber-600 hover:text-amber-800 font-medium text-sm flex items-center gap-1 group"> Start Learning 
+          <svg class="w-4 h-4 transform group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+          </svg></button>
+        </div>
+       </div>
+      </div><!-- Tutorial Card 2 -->
+      <div class="bg-white rounded-2xl overflow-hidden shadow-lg hover:shadow-2xl transition-all duration-300 group">
+       <div class="relative h-48 bg-gradient-to-br from-amber-400 to-orange-500 flex items-center justify-center"><span class="text-7xl transform group-hover:scale-110 transition-transform">🧶</span>
+        <div class="absolute top-4 right-4 bg-white/90 backdrop-blur px-3 py-1 rounded-full text-sm font-medium text-amber-600">
+         Intermediate
+        </div>
+        <div class="absolute bottom-4 left-4 bg-black/50 backdrop-blur px-3 py-1 rounded-full text-sm text-white flex items-center gap-1">
+         <svg class="w-4 h-4" fill="currentColor" viewbox="0 0 24 24">
+          <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z" />
+         </svg> 45 min
+        </div>
+       </div>
+       <div class="p-6">
+        <h3 class="font-display text-xl font-semibold text-amber-900">Cozy Knit Scarf</h3>
+        <p class="mt-2 text-amber-600 text-sm">Master basic knitting stitches with this beautiful scarf project</p>
+        <div class="mt-4 flex items-center justify-between">
+         <div class="flex items-center gap-2">
+          <div class="w-8 h-8 rounded-full bg-amber-100 flex items-center justify-center text-sm">
+           👨‍🎨
+          </div><span class="text-sm text-amber-700">James K.</span>
+         </div><button class="text-amber-600 hover:text-amber-800 font-medium text-sm flex items-center gap-1 group"> Start Learning 
+          <svg class="w-4 h-4 transform group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+          </svg></button>
+        </div>
+       </div>
+      </div><!-- Tutorial Card 3 -->
+      <div class="bg-white rounded-2xl overflow-hidden shadow-lg hover:shadow-2xl transition-all duration-300 group">
+       <div class="relative h-48 bg-gradient-to-br from-emerald-400 to-teal-500 flex items-center justify-center"><span class="text-7xl transform group-hover:scale-110 transition-transform">🏺</span>
+        <div class="absolute top-4 right-4 bg-white/90 backdrop-blur px-3 py-1 rounded-full text-sm font-medium text-emerald-600">
+         Advanced
+        </div>
+        <div class="absolute bottom-4 left-4 bg-black/50 backdrop-blur px-3 py-1 rounded-full text-sm text-white flex items-center gap-1">
+         <svg class="w-4 h-4" fill="currentColor" viewbox="0 0 24 24">
+          <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z" />
+         </svg> 2 hrs
+        </div>
+       </div>
+       <div class="p-6">
+        <h3 class="font-display text-xl font-semibold text-amber-900">Ceramic Pottery Basics</h3>
+        <p class="mt-2 text-amber-600 text-sm">Create your first handmade pottery piece from scratch</p>
+        <div class="mt-4 flex items-center justify-between">
+         <div class="flex items-center gap-2">
+          <div class="w-8 h-8 rounded-full bg-emerald-100 flex items-center justify-center text-sm">
+           👩‍🎨
+          </div><span class="text-sm text-amber-700">Maria L.</span>
+         </div><button class="text-amber-600 hover:text-amber-800 font-medium text-sm flex items-center gap-1 group"> Start Learning 
+          <svg class="w-4 h-4 transform group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+          </svg></button>
+        </div>
+       </div>
+      </div>
+     </div>
+     <div class="mt-12 text-center"><button class="btn-craft inline-flex items-center px-8 py-4 bg-white text-amber-700 font-semibold rounded-full shadow-lg hover:shadow-xl border-2 border-amber-200 hover:border-amber-400 transition-all"> View All Tutorials 
+       <svg class="ml-2 w-5 h-5" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3" />
+       </svg></button>
+     </div>
+    </div>
+   </section><!-- Gallery Section -->
+   <section id="gallery" class="py-16 sm:py-24 bg-white">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+     <div class="text-center mb-12"><span class="inline-block px-4 py-2 bg-amber-100 text-amber-700 rounded-full text-sm font-medium mb-4">Community Showcase</span>
+      <h2 class="font-display text-3xl sm:text-4xl lg:text-5xl font-bold text-amber-900">Inspiring Creations</h2>
+      <p class="mt-4 text-amber-600 max-w-2xl mx-auto">Beautiful handmade pieces created by our talented community members</p>
+     </div>
+     <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+      <div class="aspect-square bg-gradient-to-br from-pink-200 to-rose-300 rounded-2xl flex items-center justify-center text-5xl hover:scale-105 transition-transform cursor-pointer shadow-md hover:shadow-xl">
+       🎀
+      </div>
+      <div class="aspect-square bg-gradient-to-br from-blue-200 to-indigo-300 rounded-2xl flex items-center justify-center text-5xl hover:scale-105 transition-transform cursor-pointer shadow-md hover:shadow-xl md:col-span-2 md:row-span-2 text-8xl">
+       🖼️
+      </div>
+      <div class="aspect-square bg-gradient-to-br from-green-200 to-emerald-300 rounded-2xl flex items-center justify-center text-5xl hover:scale-105 transition-transform cursor-pointer shadow-md hover:shadow-xl">
+       🪴
+      </div>
+      <div class="aspect-square bg-gradient-to-br from-yellow-200 to-amber-300 rounded-2xl flex items-center justify-center text-5xl hover:scale-105 transition-transform cursor-pointer shadow-md hover:shadow-xl">
+       🕯️
+      </div>
+      <div class="aspect-square bg-gradient-to-br from-purple-200 to-violet-300 rounded-2xl flex items-center justify-center text-5xl hover:scale-105 transition-transform cursor-pointer shadow-md hover:shadow-xl">
+       💍
+      </div>
+      <div class="aspect-square bg-gradient-to-br from-orange-200 to-red-300 rounded-2xl flex items-center justify-center text-5xl hover:scale-105 transition-transform cursor-pointer shadow-md hover:shadow-xl">
+       🧸
+      </div>
+      <div class="aspect-square bg-gradient-to-br from-teal-200 to-cyan-300 rounded-2xl flex items-center justify-center text-5xl hover:scale-105 transition-transform cursor-pointer shadow-md hover:shadow-xl">
+       🪆
+      </div>
+     </div>
+     <div class="mt-12 text-center"><button id="share-btn" class="btn-craft inline-flex items-center px-8 py-4 bg-gradient-to-r from-amber-600 to-orange-600 text-white font-semibold rounded-full shadow-lg hover:shadow-xl transform hover:scale-105 transition-all"> Share Your Creation 
+       <svg class="ml-2 w-5 h-5" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+       </svg></button>
+     </div>
+    </div>
+   </section><!-- Newsletter Section -->
+   <section class="py-16 sm:py-24 bg-gradient-to-r from-amber-600 to-orange-600 relative overflow-hidden">
+    <div class="absolute inset-0 pattern-dots opacity-10"></div>
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center relative z-10">
+     <h2 class="font-display text-3xl sm:text-4xl lg:text-5xl font-bold text-white">Join Our Creative Community</h2>
+     <p class="mt-4 text-amber-100 text-lg max-w-2xl mx-auto">Get weekly craft inspiration, exclusive tutorials, and special offers delivered to your inbox</p>
+     <form id="newsletter-form" class="mt-8 flex flex-col sm:flex-row gap-4 max-w-xl mx-auto"><input type="email" id="email-input" placeholder="Enter your email address" class="flex-1 px-6 py-4 rounded-full text-amber-900 placeholder-amber-400 focus:ring-4 focus:ring-amber-300" required> <button type="submit" class="px-8 py-4 bg-amber-900 hover:bg-amber-800 text-white font-semibold rounded-full transition-colors shadow-lg"> Subscribe </button>
+     </form>
+     <p id="newsletter-message" class="mt-4 text-amber-100 text-sm hidden"></p>
+     <p class="mt-4 text-amber-200 text-sm">🎁 Get a free craft starter guide when you subscribe!</p>
+    </div>
+   </section><!-- Contact Section -->
+   <section id="contact" class="py-16 sm:py-24 bg-amber-50">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+     <div class="grid lg:grid-cols-2 gap-12">
+      <div><span class="inline-block px-4 py-2 bg-white text-amber-700 rounded-full text-sm font-medium mb-4 shadow-sm">Get In Touch</span>
+       <h2 class="font-display text-3xl sm:text-4xl lg:text-5xl font-bold text-amber-900">Let's Create Together</h2>
+       <p class="mt-4 text-amber-600 text-lg">Have questions about crafting or want to collaborate? We'd love to hear from you!</p>
+       <div class="mt-8 space-y-6">
+        <div class="flex items-center gap-4">
+         <div class="w-12 h-12 rounded-full bg-amber-100 flex items-center justify-center text-xl">
+          📍
+         </div>
+         <div>
+          <h4 class="font-semibold text-amber-900">Visit Our Studio</h4>
+          <p class="text-amber-600">123 Craft Lane, Creative City, CC 12345</p>
+         </div>
+        </div>
+        <div class="flex items-center gap-4">
+         <div class="w-12 h-12 rounded-full bg-amber-100 flex items-center justify-center text-xl">
+          📧
+         </div>
+         <div>
+          <h4 class="font-semibold text-amber-900">Email Us</h4>
+          <p class="text-amber-600">hello@crafthaven.com</p>
+         </div>
+        </div>
+        <div class="flex items-center gap-4">
+         <div class="w-12 h-12 rounded-full bg-amber-100 flex items-center justify-center text-xl">
+          📱
+         </div>
+         <div>
+          <h4 class="font-semibold text-amber-900">Call Us</h4>
+          <p class="text-amber-600">+1 (555) 123-4567</p>
+         </div>
+        </div>
+       </div>
+       <div class="mt-8 flex gap-4"><a href="#" class="w-10 h-10 rounded-full bg-amber-200 hover:bg-amber-300 flex items-center justify-center text-amber-800 transition-colors tooltip" data-tooltip="Instagram">📷</a> <a href="#" class="w-10 h-10 rounded-full bg-amber-200 hover:bg-amber-300 flex items-center justify-center text-amber-800 transition-colors tooltip" data-tooltip="Pinterest">📌</a> <a href="#" class="w-10 h-10 rounded-full bg-amber-200 hover:bg-amber-300 flex items-center justify-center text-amber-800 transition-colors tooltip" data-tooltip="YouTube">🎬</a> <a href="#" class="w-10 h-10 rounded-full bg-amber-200 hover:bg-amber-300 flex items-center justify-center text-amber-800 transition-colors tooltip" data-tooltip="Facebook">👥</a>
+       </div>
+      </div>
+      <div class="bg-white rounded-3xl p-8 shadow-xl">
+       <form id="contact-form" class="space-y-6">
+        <div><label for="name" class="block text-sm font-medium text-amber-800 mb-2">Your Name</label> <input type="text" id="name" placeholder="John Doe" class="w-full px-4 py-3 rounded-xl border-2 border-amber-200 focus:border-amber-500 transition-colors" required>
+        </div>
+        <div><label for="contact-email" class="block text-sm font-medium text-amber-800 mb-2">Email Address</label> <input type="email" id="contact-email" placeholder="john@example.com" class="w-full px-4 py-3 rounded-xl border-2 border-amber-200 focus:border-amber-500 transition-colors" required>
+        </div>
+        <div><label for="subject" class="block text-sm font-medium text-amber-800 mb-2">Subject</label> <select id="subject" class="w-full px-4 py-3 rounded-xl border-2 border-amber-200 focus:border-amber-500 transition-colors bg-white"> <option value="general">General Inquiry</option> <option value="collaboration">Collaboration</option> <option value="workshop">Workshop Request</option> <option value="feedback">Feedback</option> </select>
+        </div>
+        <div><label for="message" class="block text-sm font-medium text-amber-800 mb-2">Your Message</label> <textarea id="message" rows="4" placeholder="Tell us about your crafting dreams..." class="w-full px-4 py-3 rounded-xl border-2 border-amber-200 focus:border-amber-500 transition-colors resize-none" required></textarea>
+        </div><button type="submit" class="w-full btn-craft px-8 py-4 bg-gradient-to-r from-amber-600 to-orange-600 text-white font-semibold rounded-xl shadow-lg hover:shadow-xl transition-all"> Send Message </button>
+        <p id="contact-message" class="text-center text-sm hidden"></p>
+       </form>
+      </div>
+     </div>
+    </div>
+   </section><!-- Footer -->
+   <footer class="bg-amber-900 text-amber-100 py-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+     <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-8">
+      <div>
+       <div class="flex items-center gap-3 mb-4">
+        <div class="w-10 h-10 rounded-full bg-amber-700 flex items-center justify-center"><span class="text-xl">✂️</span>
+        </div><span class="font-display text-xl font-semibold text-white">Craft Haven</span>
+       </div>
+       <p class="text-amber-300 text-sm">Inspiring creativity and bringing handmade joy to the world, one craft at a time.</p>
+      </div>
+      <div>
+       <h4 class="font-semibold text-white mb-4">Quick Links</h4>
+       <ul class="space-y-2 text-sm">
+        <li><a href="#home" class="hover:text-white transition-colors">Home</a></li>
+        <li><a href="#crafts" class="hover:text-white transition-colors">Crafts</a></li>
+        <li><a href="#tutorials" class="hover:text-white transition-colors">Tutorials</a></li>
+        <li><a href="#gallery" class="hover:text-white transition-colors">Gallery</a></li>
+       </ul>
+      </div>
+      <div>
+       <h4 class="font-semibold text-white mb-4">Resources</h4>
+       <ul class="space-y-2 text-sm">
+        <li><a href="#" class="hover:text-white transition-colors">Craft Guides</a></li>
+        <li><a href="#" class="hover:text-white transition-colors">Material Shop</a></li>
+        <li><a href="#" class="hover:text-white transition-colors">Community Forum</a></li>
+        <li><a href="#" class="hover:text-white transition-colors">FAQ</a></li>
+       </ul>
+      </div>
+      <div>
+       <h4 class="font-semibold text-white mb-4">Legal</h4>
+       <ul class="space-y-2 text-sm">
+        <li><a href="#" class="hover:text-white transition-colors">Privacy Policy</a></li>
+        <li><a href="#" class="hover:text-white transition-colors">Terms of Service</a></li>
+        <li><a href="#" class="hover:text-white transition-colors">Cookie Policy</a></li>
+       </ul>
+      </div>
+     </div>
+     <div class="mt-12 pt-8 border-t border-amber-800 flex flex-col sm:flex-row items-center justify-between gap-4">
+      <p class="text-amber-400 text-sm">© 2024 Craft Haven. Made with ❤️ for crafters everywhere.</p>
+      <div class="flex gap-4"><a href="#" class="text-amber-400 hover:text-white transition-colors">📷</a> <a href="#" class="text-amber-400 hover:text-white transition-colors">📌</a> <a href="#" class="text-amber-400 hover:text-white transition-colors">🎬</a> <a href="#" class="text-amber-400 hover:text-white transition-colors">👥</a>
+      </div>
+     </div>
+    </div>
+   </footer><!-- Toast Notification -->
+   <div id="toast" class="fixed bottom-8 right-8 bg-amber-900 text-white px-6 py-4 rounded-xl shadow-2xl transform translate-y-20 opacity-0 transition-all duration-300 z-50 max-w-sm">
+    <div class="flex items-center gap-3"><span id="toast-icon" class="text-2xl">✨</span>
+     <p id="toast-message" class="font-medium"></p>
+    </div>
+   </div>
+  </div>
+  <script>
+    // Default configuration
+    const defaultConfig = {
+      site_title: 'Craft Haven',
+      hero_heading: 'Discover the Joy of Handmade Crafts',
+      hero_subtext: 'Unleash your creativity with our curated collection of craft tutorials, inspiration, and supplies. Transform ordinary materials into extraordinary art.',
+      background_color: '#fef7ed',
+      surface_color: '#ffffff',
+      text_color: '#78350f',
+      primary_action_color: '#d97706',
+      secondary_action_color: '#b45309',
+      font_family: 'Quicksand',
+      font_size: 16
+    };
+
+    // Craft data
+    const craftsData = [
+      { id: 1, name: 'Origami Art', category: 'paper', icon: '🦢', color: 'from-rose-100 to-rose-200', difficulty: 'Easy', time: '15 min' },
+      { id: 2, name: 'Macramé Plant Hanger', category: 'textile', icon: '🪢', color: 'from-amber-100 to-amber-200', difficulty: 'Medium', time: '1 hr' },
+      { id: 3, name: 'Beaded Bracelet', category: 'jewelry', icon: '📿', color: 'from-purple-100 to-purple-200', difficulty: 'Easy', time: '30 min' },
+      { id: 4, name: 'Scrapbooking', category: 'paper', icon: '📔', color: 'from-sky-100 to-sky-200', difficulty: 'Easy', time: '45 min' },
+      { id: 5, name: 'Cross Stitch', category: 'textile', icon: '🧵', color: 'from-emerald-100 to-emerald-200', difficulty: 'Medium', time: '2 hrs' },
+      { id: 6, name: 'Wire Jewelry', category: 'jewelry', icon: '💎', color: 'from-pink-100 to-pink-200', difficulty: 'Hard', time: '1.5 hrs' },
+      { id: 7, name: 'Candle Making', category: 'home', icon: '🕯️', color: 'from-orange-100 to-orange-200', difficulty: 'Medium', time: '1 hr' },
+      { id: 8, name: 'Paper Quilling', category: 'paper', icon: '🌀', color: 'from-teal-100 to-teal-200', difficulty: 'Hard', time: '2 hrs' },
+      { id: 9, name: 'Embroidery', category: 'textile', icon: '🪡', color: 'from-indigo-100 to-indigo-200', difficulty: 'Medium', time: '1.5 hrs' },
+      { id: 10, name: 'Resin Art', category: 'jewelry', icon: '✨', color: 'from-violet-100 to-violet-200', difficulty: 'Hard', time: '3 hrs' },
+      { id: 11, name: 'Terrarium', category: 'home', icon: '🌿', color: 'from-green-100 to-green-200', difficulty: 'Easy', time: '30 min' },
+      { id: 12, name: 'Decoupage', category: 'home', icon: '🎨', color: 'from-yellow-100 to-yellow-200', difficulty: 'Easy', time: '45 min' }
+    ];
+
+    let currentCategory = 'all';
+
+    // Initialize craft cards
+    function renderCrafts(category = 'all') {
+      const grid = document.getElementById('crafts-grid');
+      const filteredCrafts = category === 'all' 
+        ? craftsData 
+        : craftsData.filter(craft => craft.category === category);
+      
+      grid.innerHTML = filteredCrafts.map((craft, index) => `
+        <div class="craft-card bg-white rounded-2xl overflow-hidden shadow-lg cursor-pointer slide-up" style="animation-delay: ${index * 0.1}s;">
+          <div class="h-40 bg-gradient-to-br ${craft.color} flex items-center justify-center">
+            <span class="text-6xl transform hover:scale-110 transition-transform">${craft.icon}</span>
+          </div>
+          <div class="p-5">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-medium px-2 py-1 bg-amber-100 text-amber-700 rounded-full">${craft.difficulty}</span>
+              <span class="text-xs text-amber-500 flex items-center gap-1">
+                <svg class="w-3 h-3" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67z"/></svg>
+                ${craft.time}
+              </span>
+            </div>
+            <h3 class="font-display text-lg font-semibold text-amber-900">${craft.name}</h3>
+            <button class="mt-3 w-full py-2 text-sm font-medium text-amber-600 hover:text-amber-800 border-2 border-amber-200 hover:border-amber-400 rounded-lg transition-colors">
+              View Project
+            </button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // Category filter
+    document.querySelectorAll('.category-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.category-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        currentCategory = btn.dataset.category;
+        renderCrafts(currentCategory);
+      });
+    });
+
+    // Mobile menu toggle
+    const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+    const mobileMenu = document.getElementById('mobile-menu');
+    mobileMenuBtn.addEventListener('click', () => {
+      mobileMenu.classList.toggle('hidden');
+    });
+
+    // Close mobile menu on link click
+    mobileMenu.querySelectorAll('a').forEach(link => {
+      link.addEventListener('click', () => {
+        mobileMenu.classList.add('hidden');
+      });
+    });
+
+    // Toast notification
+    function showToast(message, icon = '✨') {
+      const toast = document.getElementById('toast');
+      const toastMessage = document.getElementById('toast-message');
+      const toastIcon = document.getElementById('toast-icon');
+      
+      toastMessage.textContent = message;
+      toastIcon.textContent = icon;
+      
+      toast.classList.remove('translate-y-20', 'opacity-0');
+      toast.classList.add('translate-y-0', 'opacity-100');
+      
+      setTimeout(() => {
+        toast.classList.add('translate-y-20', 'opacity-0');
+        toast.classList.remove('translate-y-0', 'opacity-100');
+      }, 3000);
+    }
+
+    // Newsletter form
+    document.getElementById('newsletter-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const email = document.getElementById('email-input').value;
+      const messageEl = document.getElementById('newsletter-message');
+      
+      if (email) {
+        messageEl.textContent = '🎉 Thank you for subscribing! Check your email for your free craft guide.';
+        messageEl.classList.remove('hidden');
+        messageEl.classList.add('text-amber-100');
+        document.getElementById('email-input').value = '';
+        showToast('Successfully subscribed!', '🎉');
+      }
+    });
+
+    // Contact form
+    document.getElementById('contact-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const messageEl = document.getElementById('contact-message');
+      
+      messageEl.textContent = '✅ Message sent successfully! We\'ll get back to you soon.';
+      messageEl.classList.remove('hidden');
+      messageEl.classList.add('text-emerald-600');
+      
+      // Reset form
+      e.target.reset();
+      showToast('Message sent successfully!', '📧');
+    });
+
+    // Share button
+    document.getElementById('share-btn').addEventListener('click', () => {
+      showToast('Share feature coming soon!', '📤');
+    });
+
+    // SDK Integration
+    async function onConfigChange(config) {
+      // Update text content
+      document.getElementById('nav-title').textContent = config.site_title || defaultConfig.site_title;
+      
+      const heroHeading = document.getElementById('hero-heading');
+      const headingText = config.hero_heading || defaultConfig.hero_heading;
+      heroHeading.innerHTML = headingText.includes('Handmade Crafts') 
+        ? headingText.replace('Handmade Crafts', '<span class="text-transparent bg-clip-text bg-gradient-to-r from-amber-600 to-orange-600">Handmade Crafts</span>')
+        : headingText;
+      
+      document.getElementById('hero-subtext').textContent = config.hero_subtext || defaultConfig.hero_subtext;
+
+      // Update colors
+      const bgColor = config.background_color || defaultConfig.background_color;
+      const surfaceColor = config.surface_color || defaultConfig.surface_color;
+      const textColor = config.text_color || defaultConfig.text_color;
+      const primaryColor = config.primary_action_color || defaultConfig.primary_action_color;
+      const secondaryColor = config.secondary_action_color || defaultConfig.secondary_action_color;
+
+      document.documentElement.style.setProperty('--bg-color', bgColor);
+      document.body.style.background = `linear-gradient(135deg, ${bgColor} 0%, ${bgColor}ee 50%, ${bgColor} 100%)`;
+
+      // Update fonts
+      const fontFamily = config.font_family || defaultConfig.font_family;
+      const fontSize = config.font_size || defaultConfig.font_size;
+      
+      document.querySelectorAll('.font-body').forEach(el => {
+        el.style.fontFamily = `${fontFamily}, 'Segoe UI', sans-serif`;
+      });
+      
+      document.querySelectorAll('p, span, a, button, input, textarea, select, label, li').forEach(el => {
+        if (!el.classList.contains('font-display')) {
+          el.style.fontFamily = `${fontFamily}, 'Segoe UI', sans-serif`;
+        }
+      });
+
+      // Scale font sizes
+      document.body.style.fontSize = `${fontSize}px`;
+    }
+
+    function mapToCapabilities(config) {
+      return {
+        recolorables: [
+          {
+            get: () => config.background_color || defaultConfig.background_color,
+            set: (value) => { config.background_color = value; window.elementSdk.setConfig({ background_color: value }); }
+          },
+          {
+            get: () => config.surface_color || defaultConfig.surface_color,
+            set: (value) => { config.surface_color = value; window.elementSdk.setConfig({ surface_color: value }); }
+          },
+          {
+            get: () => config.text_color || defaultConfig.text_color,
+            set: (value) => { config.text_color = value; window.elementSdk.setConfig({ text_color: value }); }
+          },
+          {
+            get: () => config.primary_action_color || defaultConfig.primary_action_color,
+            set: (value) => { config.primary_action_color = value; window.elementSdk.setConfig({ primary_action_color: value }); }
+          },
+          {
+            get: () => config.secondary_action_color || defaultConfig.secondary_action_color,
+            set: (value) => { config.secondary_action_color = value; window.elementSdk.setConfig({ secondary_action_color: value }); }
+          }
+        ],
+        borderables: [],
+        fontEditable: {
+          get: () => config.font_family || defaultConfig.font_family,
+          set: (value) => { config.font_family = value; window.elementSdk.setConfig({ font_family: value }); }
+        },
+        fontSizeable: {
+          get: () => config.font_size || defaultConfig.font_size,
+          set: (value) => { config.font_size = value; window.elementSdk.setConfig({ font_size: value }); }
+        }
+      };
+    }
+
+    function mapToEditPanelValues(config) {
+      return new Map([
+        ['site_title', config.site_title || defaultConfig.site_title],
+        ['hero_heading', config.hero_heading || defaultConfig.hero_heading],
+        ['hero_subtext', config.hero_subtext || defaultConfig.hero_subtext]
+      ]);
+    }
+
+    // Initialize
+    renderCrafts();
+
+    if (window.elementSdk) {
+      window.elementSdk.init({
+        defaultConfig,
+        onConfigChange,
+        mapToCapabilities,
+        mapToEditPanelValues
+      });
+    }
+
+    // Smooth scroll for anchor links
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+      anchor.addEventListener('click', function (e) {
+        e.preventDefault();
+        const target = document.querySelector(this.getAttribute('href'));
+        if (target) {
+          target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      });
+    });
+  </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9d2417f8516e4621',t:'MTc3MTgyMjEzNS4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
